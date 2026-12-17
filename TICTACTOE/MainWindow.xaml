@@ -1,0 +1,613 @@
+﻿<Window x:Class="TICTACTOE.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="TIC TAC TOE: NEON" Height="750" Width="1100"
+        WindowStartupLocation="CenterScreen" Background="#0B0F19"
+        FontFamily="Segoe UI Variable Display, Segoe UI, Sans-Serif">
+
+    <Window.Resources>
+        <!-- (Dropdown items) -->
+        <Style x:Key="NeonComboBoxItem" TargetType="ComboBoxItem">
+            <Setter Property="Background" Value="#161B22"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Padding" Value="16,12"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border x:Name="border" 
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="8" 
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center"
+                              TextElement.Foreground="{TemplateBinding Foreground}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#38BDF820"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#38BDF8"/>
+                                <Setter Property="Foreground" Value="#0B0F19"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- CHAMPION ICON -->
+        <Style x:Key="ChampionIconStyle" TargetType="Image">
+            <Setter Property="Width" Value="120"/>
+            <Setter Property="Height" Value="120"/>
+            <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+        </Style>
+
+        <!-- ICON IMAGE  -->
+        <Style x:Key="IconImage" TargetType="Image">
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="UseLayoutRounding" Value="True"/>
+            <Setter Property="RenderOptions.BitmapScalingMode" Value="HighQuality"/>
+            <Setter Property="Stretch" Value="Uniform"/>
+            <Setter Property="Width" Value="44"/>
+            <Setter Property="Height" Value="44"/>
+        </Style>
+
+        <!-- icon button -->
+        <Style x:Key="TransparentIconBtn" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Width" Value="70"/>
+            <Setter Property="Height" Value="70"/>
+            <Setter Property="Margin" Value="4"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" 
+                        Background="Transparent" 
+                        CornerRadius="16"
+                        RenderTransformOrigin="0.5,0.5">
+
+                            <Border.RenderTransform>
+                                <ScaleTransform x:Name="scaleTransform" ScaleX="1" ScaleY="1"/>
+                            </Border.RenderTransform>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="scaleTransform"
+                                                     Storyboard.TargetProperty="ScaleX"
+                                                     From="1" To="1.2" Duration="0:0:0.1" 
+                                                     AutoReverse="True" RepeatBehavior="2x"/>
+                                            <DoubleAnimation Storyboard.TargetName="scaleTransform"
+                                                     Storyboard.TargetProperty="ScaleY"
+                                                     From="1" To="1.2" Duration="0:0:0.1" 
+                                                     AutoReverse="True" RepeatBehavior="2x"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- PERFECT COMBOBOX -->
+        <Style x:Key="NeonComboBox" TargetType="ComboBox">
+            <Setter Property="Background" Value="#0D1117"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Height" Value="48"/>
+            <Setter Property="Padding" Value="16,0"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="ItemContainerStyle" Value="{StaticResource NeonComboBoxItem}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <Border x:Name="Border" Background="{TemplateBinding Background}"
+                            CornerRadius="12" BorderThickness="2" BorderBrush="#38BDF8">
+                                <Grid>
+                                    <ContentPresenter Name="ContentSite" IsHitTestVisible="False"
+                                              Content="{TemplateBinding SelectionBoxItem}"
+                                              Margin="12,0,40,0" VerticalAlignment="Center"
+                                              HorizontalAlignment="Left"/>
+                                </Grid>
+                            </Border>
+                            <!-- button to open/close the dropdown -->
+                            <ToggleButton x:Name="ToggleButton"
+                                          Panel.ZIndex="1"
+                                          IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                          Background="Transparent" BorderThickness="0"
+                                          HorizontalAlignment="Right" Width="40" Margin="0,0,8,0" Cursor="Hand"
+                                          OverridesDefaultStyle="True" Focusable="True">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Grid Background="{TemplateBinding Background}">
+                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                                <Path x:Name="ToggleArrow" Fill="#38BDF8" Data="M0,0 L4,4 L8,0 Z" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                                    <Path.RenderTransform>
+                                        <RotateTransform Angle="0"/>
+                                    </Path.RenderTransform>
+                                </Path>
+                            </ToggleButton>
+                            <Popup x:Name="PART_Popup" Placement="Bottom"
+                                   PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"
+                                   IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   AllowsTransparency="True" PopupAnimation="Slide" VerticalOffset="2" StaysOpen="False">
+                                <Border Background="#161B22" BorderThickness="2" 
+                                BorderBrush="#38BDF8" CornerRadius="12"
+                                Width="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
+                                    <ScrollViewer Margin="4" HorizontalScrollBarVisibility="Disabled">
+                                        <ItemsPresenter/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Border" Property="BorderBrush" Value="#38BDF8"/>
+                                <Setter TargetName="Border" Property="Background" Value="#1C2128"/>
+                            </Trigger>
+                            <Trigger Property="IsDropDownOpen" Value="True">
+                                <Setter TargetName="Border" Property="BorderBrush" Value="#38BDF8"/>
+                                <Setter TargetName="ToggleArrow" Property="RenderTransform">
+                                    <Setter.Value>
+                                        <RotateTransform Angle="180" CenterX="4" CenterY="2"/>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ICON POP-IN ANIMATION -->
+        <Storyboard x:Key="PopInAnimation">
+            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                             From="0" To="1" Duration="0:0:0.3">
+                <DoubleAnimation.EasingFunction>
+                    <BackEase Amplitude="1" EasingMode="EaseOut"/>
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                             From="0" To="1" Duration="0:0:0.3">
+                <DoubleAnimation.EasingFunction>
+                    <BackEase Amplitude="1" EasingMode="EaseOut"/>
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+        </Storyboard>
+
+        <!-- VICTORY LINE ANIMATION -->
+        <Storyboard x:Key="VictoryLineAnimation">
+            <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.4">
+                <DoubleAnimation.EasingFunction>
+                    <BounceEase Bounces="2" EasingMode="EaseOut" Bounciness="1" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                             From="0.1" To="1.2" Duration="0:0:0.6">
+                <DoubleAnimation.EasingFunction>
+                    <ElasticEase Oscillations="1" EasingMode="EaseOut" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                             From="0.1" To="1.2" Duration="0:0:0.6">
+                <DoubleAnimation.EasingFunction>
+                    <ElasticEase Oscillations="1" EasingMode="EaseOut" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+        </Storyboard>
+
+        <!-- MODERN BUTTON -->
+        <Style x:Key="ModernBtn" TargetType="Button">
+            <Setter Property="Background" Value="#1E293B"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Height" Value="60"/>
+            <Setter Property="Width" Value="300"/>
+            <Setter Property="Margin" Value="10"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" 
+                                CornerRadius="12" BorderBrush="#334155" BorderThickness="2">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#334155"/>
+                                <Setter TargetName="border" Property="BorderBrush" Value="#38BDF8"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- GAME CELL -->
+        <Style x:Key="GameCell" TargetType="Button">
+            <Setter Property="Background" Value="#161B22"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="64"/>
+            <Setter Property="FontWeight" Value="Black"/>
+            <Setter Property="Width" Value="140"/>
+            <Setter Property="Height" Value="140"/>
+            <Setter Property="Margin" Value="3"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" 
+                                CornerRadius="16" BorderBrush="#30363D" BorderThickness="2">
+                            <ContentPresenter x:Name="content" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <ContentPresenter.RenderTransform>
+                                    <ScaleTransform x:Name="IconScale" ScaleX="1" ScaleY="1" CenterX="70" CenterY="70"/>
+                                </ContentPresenter.RenderTransform>
+                            </ContentPresenter>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="BorderBrush" Value="#38BDF8"/>
+                                <Setter TargetName="border" Property="Background" Value="#1C2128"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="border" Property="Opacity" Value="1"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Ellipse Width="800" Height="800" Opacity="0.03">
+            <Ellipse.Fill>
+                <RadialGradientBrush>
+                    <GradientStop Color="#38BDF8" Offset="0"/>
+                    <GradientStop Color="Transparent" Offset="1"/>
+                </RadialGradientBrush>
+            </Ellipse.Fill>
+        </Ellipse>
+
+        
+        <Grid>
+            <!-- ROTATING SHAPE -->
+            <Rectangle Fill="#38BDF8" RadiusX="120" RadiusY="100" Opacity="0.01" 
+        Width="3998" Height="3819" 
+        HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Rectangle.RenderTransform>
+                    <RotateTransform x:Name="BgRotate1" Angle="360" CenterX="700" CenterY="360"/>
+                </Rectangle.RenderTransform>
+                <Rectangle.Triggers>
+                    <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                        <BeginStoryboard>
+                            <Storyboard RepeatBehavior="Forever">
+                                <DoubleAnimation Storyboard.TargetName="BgRotate1" 
+                            Storyboard.TargetProperty="Angle"
+                            From="0" To="360" Duration="0:0:05"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </EventTrigger>
+                </Rectangle.Triggers>
+            </Rectangle>
+
+            
+            <Rectangle Fill="#38BDF8" RadiusX="120" RadiusY="120" Opacity="0.020" 
+        Width="3598" Height="3419" 
+        HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Rectangle.RenderTransform>
+                    <RotateTransform x:Name="BgRotate2" Angle="0" CenterX="650" CenterY="360"/>
+                </Rectangle.RenderTransform>
+                <Rectangle.Triggers>
+                    <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                        <BeginStoryboard>
+                            <Storyboard RepeatBehavior="Forever">
+                                <DoubleAnimation Storyboard.TargetName="BgRotate2" 
+                            Storyboard.TargetProperty="Angle"
+                            From="360" To="0" Duration="0:0:06"/>
+                              
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </EventTrigger>
+                </Rectangle.Triggers>
+            </Rectangle>
+        </Grid>
+
+        <Viewbox Stretch="Uniform" Margin="50">
+            <Grid Width="1000" Height="700">
+
+                <!-- MAIN MENU -->
+                <StackPanel x:Name="MainMenuGrid" VerticalAlignment="Center">
+                    <TextBlock Text="TIC TAC TOE" FontSize="100" FontWeight="Black" Foreground="White" HorizontalAlignment="Center"/>
+                    <TextBlock Text="INSIDE OUT" Foreground="#38BDF8" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,-10,0,60" Opacity="0.8"/>
+                    <Button Content="START MATCH" Style="{StaticResource ModernBtn}" Click="ShowSetup" Background="#0B0F19" BorderBrush="#38BDF8"/>
+                    <Button Content="HOW TO PLAY" Style="{StaticResource ModernBtn}" Click="ShowHelp"/>
+                    <Button Content="DEVELOPER" Style="{StaticResource ModernBtn}" Click="ShowAbout"/>
+                    <Button Content="EXIT GAME" Style="{StaticResource ModernBtn}" Click="ExitGame" Opacity="0.5"/>
+                </StackPanel>
+
+                <!-- HELP SCREEN -->
+                <Grid x:Name="HelpGrid" Visibility="Collapsed">
+                    <Border Background="#161B22" CornerRadius="24" Padding="60" Width="850">
+                        <StackPanel>
+                            <TextBlock Text="GUIDE" FontSize="14" Foreground="#38BDF8" FontWeight="Bold" Margin="0,0,0,10"/>
+                            <TextBlock Text="HOW TO PLAY" FontSize="42" FontWeight="Bold" Foreground="White" Margin="0,0,0,30"/>
+                            <TextBlock Text="• The game is played on a grid that's 3 squares by 3 squares." Foreground="#8B949E" FontSize="20" Margin="0,10" TextWrapping="Wrap"/>
+                            <TextBlock Text="• Player 1 and Player 2 take turns putting their marks in empty squares." Foreground="#8B949E" FontSize="20" Margin="0,10" TextWrapping="Wrap"/>
+                            <TextBlock Text="• The first player to get 3 marks in a row (up, down, across or diagonally) is the winner." Foreground="#8B949E" FontSize="20" Margin="0,10" TextWrapping="Wrap"/>
+                            <TextBlock Text="• When all 9 squares are full, the game is over. If no player has 3 marks in a row, the game ends in a draw." Foreground="#8B949E" FontSize="20" Margin="0,10" TextWrapping="Wrap"/>
+                            <TextBlock Text="• The game consists of 5 mandatory rounds." Foreground="#8B949E" FontSize="20" Margin="0,10"/>
+                            <TextBlock Text="• Play against a friend or the Computer AI." Foreground="#8B949E" FontSize="20" Margin="0,10"/>
+                            <Button Content="BACK TO MENU" Style="{StaticResource ModernBtn}" Click="BackToMenu" Margin="0,50,0,0" HorizontalAlignment="Left" Width="240"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- ABOUT SCREEN -->
+                <Grid x:Name="AboutGrid" Visibility="Collapsed">
+                    <Border Background="#161B22" CornerRadius="24" Padding="60" Width="800">
+                        <StackPanel>
+                            <TextBlock Text="DEVELOPER PROFILE" FontSize="14" Foreground="#38BDF8" FontWeight="Bold" Margin="0,0,0,10"/>
+                            <TextBlock Text="ALOIS L. SALINAS" FontSize="56" FontWeight="Black" Foreground="White"/>
+                            <TextBlock Text="Computer Engineering | 3rd Year" FontSize="22" Foreground="#8B949E" Margin="0,5,0,40"/>
+                            <Border Height="1" Background="#30363D" Margin="0,0,0,40"/>
+                            <TextBlock Text="&quot;Whatever will be, will be.&quot;" FontSize="28" FontStyle="Italic" Foreground="#FACC15" FontWeight="Light"/>
+                            <Button Content="CLOSE" Style="{StaticResource ModernBtn}" Click="BackToMenu" Margin="0,50,0,0" HorizontalAlignment="Left" Width="200"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- SETUP SCREEN -->
+                <Grid x:Name="SetupGrid" Visibility="Collapsed">
+                    <Border Background="#161B22" CornerRadius="24" Padding="40" Width="520">
+                        <StackPanel>
+                            <TextBlock x:Name="SetupTitle"
+                                       Text="MATCH SETUP: PLAYER 1"
+                                       FontSize="28"
+                                       FontWeight="Bold"
+                                       Foreground="White"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,0,0,25"/>
+
+                            <TextBlock Text="PLAYER NAME" Foreground="#38BDF8" FontWeight="Bold"/>
+                            <TextBox x:Name="PlayerNameTxt"
+                                     Height="50"
+                                     FontSize="16"
+                                     Background="#0D1117"
+                                     Foreground="White"
+                                     BorderBrush="#30363D"
+                                     Padding="10,8"
+                                     CaretBrush="#38BDF8"
+                                     BorderThickness="2"
+                                     VerticalContentAlignment="Center"/>
+
+                            <TextBlock Text="CHOOSE ICON"
+                                       Foreground="#38BDF8"
+                                       FontWeight="Bold"
+                                       Margin="0,20,0,10"/>
+
+                            <UniformGrid Rows="3" Columns="3" HorizontalAlignment="Center">
+                                <Button Style="{StaticResource TransparentIconBtn}" Click="SelectIcon_Click" Tag="pack://application:,,,/Assets/JOY.png" ToolTip="JOY">
+                                    <Image Style="{StaticResource IconImage}" Source="pack://application:,,,/Assets/JOY.png"/>
+                                </Button>
+                                <Button Style="{StaticResource TransparentIconBtn}" Click="SelectIcon_Click" Tag="pack://application:,,,/Assets/ANGER.png" ToolTip="ANGER">
+                                    <Image Style="{StaticResource IconImage}" Source="pack://application:,,,/Assets/ANGER.png"/>
+                                </Button>
+                                <Button Style="{StaticResource TransparentIconBtn}" Click="SelectIcon_Click" Tag="pack://application:,,,/Assets/SADNESS.png" ToolTip="SADNESS">
+                                    <Image Style="{StaticResource IconImage}" Source="pack://application:,,,/Assets/SADNESS.png"/>
+                                </Button>
+                                <Button Style="{StaticResource TransparentIconBtn}" Click="SelectIcon_Click" Tag="pack://application:,,,/Assets/FEAR.png" ToolTip="FEAR">
+                                    <Image Style="{StaticResource IconImage}" Source="pack://application:,,,/Assets/FEAR.png"/>
+                                </Button>
+                                <Button Style="{StaticResource TransparentIconBtn}" Click="SelectIcon_Click" Tag="pack://application:,,,/Assets/DISGUST.png" ToolTip="DISGUST">
+                                    <Image Style="{StaticResource IconImage}" Source="pack://application:,,,/Assets/DISGUST.png"/>
+                                </Button>
+                                <Button Style="{StaticResource TransparentIconBtn}" Click="SelectIcon_Click" Tag="pack://application:,,,/Assets/ENVY.png" ToolTip="ENVY">
+                                    <Image Style="{StaticResource IconImage}" Source="pack://application:,,,/Assets/ENVY.png"/>
+                                </Button>
+                                <Button Style="{StaticResource TransparentIconBtn}" Click="SelectIcon_Click" Tag="pack://application:,,,/Assets/ENNUI.png" ToolTip="ENNUI">
+                                    <Image Style="{StaticResource IconImage}" Source="pack://application:,,,/Assets/ENNUI.png"/>
+                                </Button>
+                                <Button Style="{StaticResource TransparentIconBtn}" Click="SelectIcon_Click" Tag="pack://application:,,,/Assets/ANXIETY.png" ToolTip="ANXIETY">
+                                    <Image Style="{StaticResource IconImage}" Source="pack://application:,,,/Assets/ANXIETY.png"/>
+                                </Button>
+                                <Button Style="{StaticResource TransparentIconBtn}" Click="SelectIcon_Click" Tag="pack://application:,,,/Assets/EMB.png" ToolTip="EMBarrassment">
+                                    <Image Style="{StaticResource IconImage}" Source="pack://application:,,,/Assets/EMB.png"/>
+                                </Button>
+                            </UniformGrid>
+
+                            <StackPanel x:Name="ModePanel" Margin="0,20,0,10">
+                                <TextBlock Text="GAME MODE" Foreground="#38BDF8" FontWeight="Bold"/>
+                                <ComboBox x:Name="ModeBox" Style="{StaticResource NeonComboBox}" SelectedIndex="0">
+                                    <ComboBoxItem Content="PLAYER VS PLAYER"/>
+                                    <ComboBoxItem Content="PLAYER VS COMPUTER"/>
+                                </ComboBox>
+                            </StackPanel>
+
+                            <Button x:Name="EnterPlayerBtn"
+                                    Content="ENTER PLAYER 1"
+                                    Click="EnterPlayer_Click"
+                                    Style="{StaticResource ModernBtn}"
+                                    Background="#38BDF8"
+                                    Foreground="#0B0F19"
+                                    Width="400"
+                                    Margin="0,30,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- GAME GRID -->
+                <Grid x:Name="GameGrid" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Header -->
+                    <StackPanel Grid.Row="0" Margin="0,0,0,30">
+                        <TextBlock x:Name="RoundLabel" Text="ROUND 1 / 5" Foreground="#38BDF8" HorizontalAlignment="Center" FontSize="20" FontWeight="Bold"/>
+                        <TextBlock x:Name="ScoreLabel" Text="P1: 0 | P2: 0" Foreground="White" HorizontalAlignment="Center" FontSize="48" FontWeight="Black"/>
+                    </StackPanel>
+
+                    <!-- BUTTONS GRID -->
+                    <UniformGrid x:Name="ButtonGrid" Grid.Row="1" Rows="3" Columns="3" 
+                                 Width="480" Height="480" 
+                                 VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <Button Click="Btn_Click" Tag="0" Style="{StaticResource GameCell}"/>
+                        <Button Click="Btn_Click" Tag="1" Style="{StaticResource GameCell}"/>
+                        <Button Click="Btn_Click" Tag="2" Style="{StaticResource GameCell}"/>
+                        <Button Click="Btn_Click" Tag="3" Style="{StaticResource GameCell}"/>
+                        <Button Click="Btn_Click" Tag="4" Style="{StaticResource GameCell}"/>
+                        <Button Click="Btn_Click" Tag="5" Style="{StaticResource GameCell}"/>
+                        <Button Click="Btn_Click" Tag="6" Style="{StaticResource GameCell}"/>
+                        <Button Click="Btn_Click" Tag="7" Style="{StaticResource GameCell}"/>
+                        <Button Click="Btn_Click" Tag="8" Style="{StaticResource GameCell}"/>
+                    </UniformGrid>
+
+                    <!-- VICTORY LINE -->
+                    <Canvas x:Name="VictoryLineCanvas" Grid.Row="1"
+        Panel.ZIndex="100"
+        IsHitTestVisible="False"
+        Width="480" Height="480"
+        HorizontalAlignment="Center"
+        VerticalAlignment="Center">
+
+                        <!-- HORIZONTAL - YELLOW GLOW  -->
+                        <Line x:Name="Line1" X1="20" Y1="70" X2="460" Y2="70"
+          Stroke="#FACC15" StrokeThickness="16"
+          Opacity="0" RenderTransformOrigin="0.5,0.5"
+          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+          SnapsToDevicePixels="True" UseLayoutRounding="True"/>
+
+                        <Line x:Name="Line2" X1="20" Y1="230" X2="460" Y2="230"
+          Stroke="#FACC15" StrokeThickness="16"
+          Opacity="0" RenderTransformOrigin="0.5,0.5"
+          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+          SnapsToDevicePixels="True" UseLayoutRounding="True"/>
+
+                        <Line x:Name="Line3" X1="20" Y1="390" X2="460" Y2="390"
+          Stroke="#FACC15" StrokeThickness="16"
+          Opacity="0" RenderTransformOrigin="0.5,0.5"
+          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+          SnapsToDevicePixels="True" UseLayoutRounding="True"/>
+
+                        <!-- VERTICAL -->
+                        <Line x:Name="Line4" X1="70" Y1="20" X2="70" Y2="460"
+          Stroke="#FACC15" StrokeThickness="16"
+          Opacity="0" RenderTransformOrigin="0.5,0.5"
+          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+          SnapsToDevicePixels="True" UseLayoutRounding="True"/>
+
+                        <Line x:Name="Line5" X1="230" Y1="20" X2="230" Y2="460"
+          Stroke="#FACC15" StrokeThickness="16"
+          Opacity="0" RenderTransformOrigin="0.5,0.5"
+          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+          SnapsToDevicePixels="True" UseLayoutRounding="True"/>
+
+                        <Line x:Name="Line6" X1="390" Y1="20" X2="390" Y2="460"
+          Stroke="#FACC15" StrokeThickness="16"
+          Opacity="0" RenderTransformOrigin="0.5,0.5"
+          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+          SnapsToDevicePixels="True" UseLayoutRounding="True"/>
+
+                        <!-- DIAGONALS -->
+                        <Line x:Name="Line7" X1="20" Y1="20" X2="460" Y2="460"
+          Stroke="#FACC15" StrokeThickness="16"
+          Opacity="0" RenderTransformOrigin="0.5,0.5"
+          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+          SnapsToDevicePixels="True" UseLayoutRounding="True"/>
+
+                        <Line x:Name="Line8" X1="460" Y1="20" X2="20" Y2="460"
+          Stroke="#FACC15" StrokeThickness="16"
+          Opacity="0" RenderTransformOrigin="0.5,0.5"
+          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+          SnapsToDevicePixels="True" UseLayoutRounding="True"/>
+                    </Canvas>
+
+                    <!-- Abandon Button -->
+                    <Button Grid.Row="2" Content="ABANDON MATCH" Style="{StaticResource ModernBtn}" Click="BackToMenu" Opacity="0.4" Width="220" Margin="0,30,0,0"/>
+                </Grid>
+
+                <!-- NOTIFICATION OVERLAY -->
+                <Grid x:Name="NotifyGrid" Visibility="Collapsed" Background="#CC0B0F19">
+                    <Border Background="#161B22" BorderBrush="#38BDF8" BorderThickness="2" CornerRadius="20" Padding="40" VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock x:Name="NotifyText" Text="Name and Icon is Required" FontSize="54" FontWeight="Black" Foreground="White" HorizontalAlignment="Center" TextAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,18,0,0">
+                                <Button x:Name="NextRoundBtn" Content="NEXT ROUND" Click="NextRound" Style="{StaticResource ModernBtn}" Width="200" Background="#38BDF8" Foreground="#0B0F19" Margin="0,0,12,0"/>
+                                <Button x:Name="NotifyQuitBtn" Content="QUIT" Click="BackToMenu" Style="{StaticResource ModernBtn}" Width="150" Opacity="0.6" Margin="0,0,12,0"/>
+                                
+                                <Button x:Name="NotifyOkBtn" Content="OK" Click="HideNotification" Style="{StaticResource ModernBtn}" Width="200" Background="#38BDF8" Foreground="#0B0F19" Visibility="Collapsed"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- CHAMPIONSHIP SCOREBOARD -->
+                <Grid x:Name="ScoreboardGrid" Visibility="Collapsed">
+                    <Border Background="#161B22" BorderBrush="#38BDF8" BorderThickness="3" CornerRadius="24" 
+                            Padding="40,50,40,40" Width="900" Height="690" 
+                            VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <StackPanel>
+                            <TextBlock x:Name="ChampionTitle" 
+                                       Text="OVERALL CHAMPION!" 
+                                       FontSize="52" FontWeight="Black" 
+                                       Foreground="#38BDF8" 
+                                       HorizontalAlignment="Center" 
+                                       Margin="0,0,0,25"/>
+
+                            <Image x:Name="ChampionIcon" Style="{StaticResource ChampionIconStyle}"
+                                   HorizontalAlignment="Center" 
+                                   Margin="0,0,0,25"/>
+
+                            <TextBlock x:Name="ChampionName" 
+                                       Text="ALOIS" 
+                                       FontSize="42" FontWeight="Black" 
+                                       Foreground="White" 
+                                       HorizontalAlignment="Center" 
+                                       Margin="0,0,0,30"/>
+
+                            <Border Background="#30363D" CornerRadius="14" Padding="35" 
+                                    HorizontalAlignment="Center" Margin="0,0,0,35">
+                                <TextBlock x:Name="FinalScore" 
+                                           Text="FINAL SCORE: ALOIS 3 - 1 COMPUTER" 
+                                           FontSize="28" FontWeight="Bold" 
+                                           Foreground="#FACC15" 
+                                           HorizontalAlignment="Center"/>
+                            </Border>
+
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <Button Content="START NEW MATCH" Style="{StaticResource ModernBtn}" 
+                                        Click="StartNewMatch" Width="240" Margin="0,0,20,0"
+                                        Background="#38BDF8" Foreground="#0B0F19"/>
+                                <Button Content="MAIN MENU" Style="{StaticResource ModernBtn}" 
+                                        Click="BackToMenu" Width="200" Margin="0,0,15,0"/>
+                                <Button Content="EXIT" Style="{StaticResource ModernBtn}" 
+                                        Click="ExitGame" Width="140"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+            </Grid>
+        </Viewbox>
+    </Grid>
+</Window>
